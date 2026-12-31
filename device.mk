@@ -23,4 +23,6 @@ PRODUCT_PACKAGES += \
     libjsoncpp \
     libkeymaster4_1support \
     libkeymaster4support \
-    libsysutils
+    libsysutils \
+    teegris_exec
+
