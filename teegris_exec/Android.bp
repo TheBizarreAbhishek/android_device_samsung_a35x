@@ -1,0 +1,11 @@
+cc_binary {
+    name: "teegris_exec",
+    srcs: ["teegris_exec.c"],
+    recovery: true,
+    compile_multilib: "64",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}
