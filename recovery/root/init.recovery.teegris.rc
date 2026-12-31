@@ -14,7 +14,6 @@ on fs
     chmod 444 /linkerconfig/ld.config.txt
 
 on property:crypto.ready=1
-    exec - root root -- /system/bin/umount -l /vendor
     chmod 644 /linkerconfig/ld.config.txt
     copy /system/etc/ld.config.a35x.txt /linkerconfig/ld.config.txt
     chmod 444 /linkerconfig/ld.config.txt
@@ -26,7 +25,6 @@ on property:vendor.tzdaemon=Ready
     start tzts_service
 
 on property:vendor.tzts_daemon=Ready
-    exec - root root -- /system/bin/umount -l /vendor
     mkdir /data/vendor/gatekeeper 0700 system system
     mkdir /data/vendor/keymaster 0775 system system
     start vendor.keymint-default
@@ -37,56 +35,47 @@ on property:init.svc.vendor.keymint-default=running
     restart keystore2
 
 on property:ro.crypto.metadata.enabled=true
-    exec - root root -- /system/bin/umount -l /vendor
     restart hermesd
 
 # Wait until ALL users (including User 150 / Secure Folder) are decrypted
-# before stopping TEE/KeyMint/GateKeeper/Weaver and unmounting /vendor.
+# before stopping TEE/KeyMint/GateKeeper/Weaver to free memory.
 on property:twrp.all.users.decrypted=true
     stop tz_service
     stop tzts_service
     stop vendor.keymint-default
     stop vendor.gatekeeper-1-0
     stop hermesd
-    exec - root root -- /system/bin/umount -l /vendor
 
-# Allow unmounting /vendor (e.g. before ZIP flashing) when secondary users were skipped.
-on property:twrp.vendor.unmount_prep=1
-    stop tz_service
-    stop tzts_service
-    stop vendor.keymint-default
-    stop vendor.gatekeeper-1-0
-    stop hermesd
-
-service tz_service /vendor/bin/tzdaemon
+service tz_service /system/bin/teegris_exec /vendor/bin/tzdaemon
     user root
     group root system readproc
     disabled
     seclabel u:r:recovery:s0
 
-service tzts_service /vendor/bin/tzts_daemon
+service tzts_service /system/bin/teegris_exec /vendor/bin/tzts_daemon
     user root
     group root system
     disabled
     seclabel u:r:recovery:s0
 
-service vendor.keymint-default /system/bin/env -i /vendor/bin/hw/android.hardware.security.keymint-service
+service vendor.keymint-default /system/bin/teegris_exec --clean-env /vendor/bin/hw/android.hardware.security.keymint-service
     user root
     group root system drmrpc
     disabled
     seclabel u:r:recovery:s0
 
-service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+service vendor.gatekeeper-1-0 /system/bin/teegris_exec /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
     interface android.hardware.gatekeeper@1.0::IGatekeeper default
     user root
     group root system 5678
     disabled
     seclabel u:r:recovery:s0
 
-service hermesd /vendor/bin/hermesd /data/vendor/gatekeeper
+service hermesd /system/bin/teegris_exec /vendor/bin/hermesd /data/vendor/gatekeeper
     interface android.hardware.weaver@1.0::IWeaver default
     user root
     group root system 5678
     socket hermes_secnvm stream 660 root system
     disabled
     seclabel u:r:recovery:s0
+
