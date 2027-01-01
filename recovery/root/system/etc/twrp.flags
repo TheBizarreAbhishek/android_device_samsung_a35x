@@ -23,13 +23,8 @@ vendor_dlkm	/vendor_dlkm	erofs					wait,logical,first_stage_mount
 product		/product	erofs						wait,logical,first_stage_mount
 odm		/odm		erofs						wait,logical,first_stage_mount
 
-# Symlinked partitions
+# Dynamic partition image entry kept for GSI flashing; other logical mounts are in recovery.fstab
 /system_image	emmc		/dev/block/mapper/system		flags=backup=0;flashimg;display="System Image"
-/system_dlkm_image	emmc	/dev/block/mapper/system_dlkm	flags=backup=0;flashimg;display="System_dlkm Image"
-/vendor_image	emmc		/dev/block/mapper/vendor		flags=backup=0;flashimg;display="Vendor Image"
-/vendor_dlkm_image	emmc	/dev/block/mapper/vendor_dlkm	flags=backup=0;flashimg;display="Vendor_dlkm Image"
-/product_image	emmc		/dev/block/mapper/product		flags=backup=0;flashimg;display="Product Image"
-/odm_image	emmc		/dev/block/mapper/odm		flags=backup=0;flashimg;display="Odm Image"
 
 # Physical partitions
 /metadata	ext4		/dev/block/bootdevice/by-name/metadata		flags=backup=1;wipeingui;display="Metadata"
@@ -52,4 +47,4 @@ odm		/odm		erofs						wait,logical,first_stage_mount
 
 # Removable partitions
 /external_sd	auto		/dev/block/mmcblk0p1	/dev/block/mmcblk0	flags=storage;wipeingui;removable
-/usb-otg	auto		/dev/block/sdf1		/dev/block/sdf		flags=storage;wipeingui;removable
+/usb_otg	auto		/dev/block/sdf1		/dev/block/sdf		flags=display="USB OTG";storage;wipeingui;removable
